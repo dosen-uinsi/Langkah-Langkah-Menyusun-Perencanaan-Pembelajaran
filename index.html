@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siklus Perencanaan Pembelajaran</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --text-main: #0f172a;
+            --text-p: #334155;
+            --c-1: #f5a623; --d-1: #c78314;
+            --c-2: #e53935; --d-2: #b02724;
+            --c-3: #7ab83f; --d-3: #5d912b;
+            --c-4: #40b0a6; --d-4: #2b827a;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            max-width: 800px;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        /* Card Styling */
+        .card {
+            background-color: #fff;
+            position: relative;
+            padding: 30px 30px 30px 75px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .card::after {
+            content: "Klik untuk detail ➔";
+            position: absolute;
+            bottom: 15px;
+            right: 25px;
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card.c1:hover::after { color: var(--c-1); opacity: 1; }
+        .card.c2:hover::after { color: var(--c-2); opacity: 1; }
+        .card.c3:hover::after { color: var(--c-3); opacity: 1; }
+        .card.c4:hover::after { color: var(--c-4); opacity: 1; }
+
+        /* Ribbon */
+        .ribbon-container {
+            position: absolute;
+            left: -15px;
+            top: 25px;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .ribbon-fold {
+            position: absolute;
+            top: -12px;
+            left: 0;
+            width: 0; height: 0;
+            border-left: 15px solid transparent;
+        }
+        .c1 .ribbon-fold { border-bottom: 12px solid var(--d-1); }
+        .c2 .ribbon-fold { border-bottom: 12px solid var(--d-2); }
+        .c3 .ribbon-fold { border-bottom: 12px solid var(--d-3); }
+        .c4 .ribbon-fold { border-bottom: 12px solid var(--d-4); }
+
+        .ribbon-shape {
+            width: 60px; height: 50px;
+            color: #fff;
+            font-size: 24px; font-weight: 700;
+            display: flex; align-items: center; padding-left: 20px;
+            clip-path: polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+        .c1 .ribbon-shape { background-color: var(--c-1); color: #000; }
+        .c2 .ribbon-shape { background-color: var(--c-2); }
+        .c3 .ribbon-shape { background-color: var(--c-3); color: #000; }
+        .c4 .ribbon-shape { background-color: var(--c-4); }
+
+        .right-bar {
+            position: absolute; right: 0; top: 0; bottom: 0; width: 12px;
+        }
+        .c1 .right-bar { background-color: var(--c-1); }
+        .c2 .right-bar { background-color: var(--c-2); }
+        .c3 .right-bar { background-color: var(--c-3); }
+        .c4 .right-bar { background-color: var(--c-4); }
+
+        .content h2 { margin: 0 0 10px 0; font-size: 20px; }
+        .content ol { margin: 0; padding-left: 18px; color: var(--text-p); font-size: 14px; line-height: 1.6; }
+        .content ol li { margin-bottom: 6px; }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+            z-index: 100; backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+        .modal-box {
+            background: #fff; width: 90%; max-width: 600px;
+            border-radius: 16px; padding: 30px; position: relative;
+            transform: translateY(20px); transition: transform 0.3s ease;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            max-height: 80vh; overflow-y: auto;
+        }
+        .modal-overlay.active .modal-box { transform: translateY(0); }
+
+        .close-btn {
+            position: absolute; top: 20px; right: 25px;
+            font-size: 28px; cursor: pointer; color: #94a3b8; border: none; background: none;
+        }
+        .close-btn:hover { color: #0f172a; }
+
+        .modal-tag { display: inline-block; padding: 5px 12px; border-radius: 6px; font-size: 14px; font-weight: 700; margin-bottom: 15px; color: #fff;}
+        .modal-title { margin: 0 0 15px 0; font-size: 24px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;}
+        .modal-body { font-size: 15px; color: var(--text-p); line-height: 1.8; }
+        .modal-body p { margin-bottom: 15px; }
+
+        @media (max-width: 600px) {
+            .container { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Langkah-Langkah Menyusun Perencanaan Pembelajaran</h1>
+    </div>
+
+    <div class="container">
+        <div class="card c1" onclick="openModal(1)">
+            <div class="ribbon-container">
+                <div class="ribbon-fold"></div>
+                <div class="ribbon-shape">1</div>
+            </div>
+            <div class="content">
+                <h2>Identifikasi</h2>
+                <ol type="a">
+                    <li>Mengidentifikasi kesiapan murid</li>
+                    <li>Memahami karakteristik materi pelajaran</li>
+                    <li>Menentukan dimensi profil Lulusan</li>
+                </ol>
+            </div>
+            <div class="right-bar"></div>
+        </div>
+
+        <div class="card c3" onclick="openModal(3)">
+            <div class="ribbon-container">
+                <div class="ribbon-fold"></div>
+                <div class="ribbon-shape">3</div>
+            </div>
+            <div class="content">
+                <h2>Pengalaman Belajar</h2>
+                <ol type="a">
+                    <li>Merancang pembelajaran (berkesadaran, bermakna, menggembirakan)</li>
+                    <li>Mendeskripsikan pengalaman belajar (memahami, mengaplikasi, merefleksi)</li>
+                </ol>
+            </div>
+            <div class="right-bar"></div>
+        </div>
+
+        <div class="card c2" onclick="openModal(2)">
+            <div class="ribbon-container">
+                <div class="ribbon-fold"></div>
+                <div class="ribbon-shape">2</div>
+            </div>
+            <div class="content">
+                <h2>Desain Pembelajaran</h2>
+                <ol type="a">
+                    <li>Menentukan tujuan pembelajaran</li>
+                    <li>Menentukan kerangka pembelajaran (praktik pedagogis, kemitraan, lingkungan, digital)</li>
+                </ol>
+            </div>
+            <div class="right-bar"></div>
+        </div>
+
+        <div class="card c4" onclick="openModal(4)">
+            <div class="ribbon-container">
+                <div class="ribbon-fold"></div>
+                <div class="ribbon-shape">4</div>
+            </div>
+            <div class="content">
+                <h2>Asesmen</h2>
+                <ol type="a">
+                    <li>Asesmen pada awal pembelajaran</li>
+                    <li>Asesmen pada proses pembelajaran</li>
+                    <li>Asesmen pada akhir pembelajaran</li>
+                </ol>
+            </div>
+            <div class="right-bar"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div id="modal-tag" class="modal-tag"></div>
+            <h2 id="modal-title" class="modal-title"></h2>
+            <div id="modal-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        const modalData = {
+            1: {
+                tag: "Langkah 1", color: "var(--c-1)", textColor: "#000",
+                title: "Identifikasi",
+                body: `<p>Tahap pertama adalah melakukan identifikasi yang meliputi <strong>kesiapan murid</strong>, <strong>karakteristik materi pelajaran</strong>, dan <strong>dimensi profil lulusan</strong>.</p>
+                       <p>Pemilihan dimensi profil lulusan sangat penting karena sejalan dengan karakteristik pembelajaran mendalam yang berfokus pada pengembangan kompetensi abad 21. Pendidik dapat memilih dimensi profil lulusan yang paling relevan dengan tujuan pembelajaran dan mengintegrasikannya dalam proses pembelajaran, bukan sebagai bagian terpisah.</p>`
+            },
+            2: {
+                tag: "Langkah 2", color: "var(--c-2)", textColor: "#fff",
+                title: "Desain Pembelajaran",
+                body: `<p>Dalam mendesain pembelajaran, pendidik menentukan tujuan pembelajaran yang mencakup <strong>kompetensi</strong> dan <strong>konten</strong> dalam ruang lingkup materi secara operasional.</p>
+                       <p>Kerangka pembelajaran dibentuk melalui 4 komponen:</p>
+                       <ul>
+                           <li><strong>Praktik Pedagogis:</strong> Pendidik memilih strategi seperti berbasis masalah, projek, atau inkuiri.</li>
+                           <li><strong>Kemitraan Pembelajaran:</strong> Melibatkan pihak luar seperti komunitas atau dunia industri.</li>
+                           <li><strong>Lingkungan Pembelajaran:</strong> Budaya belajar yang aman, inklusif, dan merdeka.</li>
+                           <li><strong>Pemanfaatan Digital (opsional):</strong> Menggunakan teknologi interaktif.</li>
+                       </ul>`
+            },
+            3: {
+                tag: "Langkah 3", color: "var(--c-3)", textColor: "#000",
+                title: "Pengalaman Belajar",
+                body: `<p>Pembelajaran mendalam menuntut pendidik menerapkan prinsip <strong>berkesadaran</strong>, <strong>bermakna</strong>, dan <strong>menggembirakan</strong>.</p>
+                       <p>Perencanaan ini diwujudkan melalui alur pengalaman belajar:</p>
+                       <ul>
+                           <li><strong>Memahami:</strong> Murid aktif mengonstruksi pengetahuan dari berbagai sumber.</li>
+                           <li><strong>Mengaplikasi:</strong> Menggunakan pengetahuan secara kontekstual pada kehidupan nyata dan masalah konkret.</li>
+                           <li><strong>Merefleksi:</strong> Murid mengevaluasi dan memaknai proses belajarnya, melibatkan keterampilan regulasi diri secara mandiri.</li>
+                       </ul>`
+            },
+            4: {
+                tag: "Langkah 4", color: "var(--c-4)", textColor: "#fff",
+                title: "Asesmen Pembelajaran",
+                body: `<p>Asesmen merupakan bagian yang tidak terpisahkan dari proses pembelajaran. Asesmen tidak hanya mengukur hasil belajar di akhir, tetapi dirancang untuk mendukung proses belajar itu sendiri.</p>
+                       <p>Terdapat tiga asesmen utama dalam siklus ini:</p>
+                       <ul>
+                           <li><strong>Asesmen Awal:</strong> Dilakukan sebelum pembelajaran untuk mengetahui kesiapan murid.</li>
+                           <li><strong>Asesmen Formatif (Proses):</strong> Dilakukan di awal dan selama proses pembelajaran untuk memberikan umpan balik kepada murid dan pendidik secara berkelanjutan.</li>
+                           <li><strong>Asesmen Sumatif (Akhir):</strong> Dilakukan untuk mengevaluasi pencapaian tujuan pembelajaran secara keseluruhan.</li>
+                       </ul>`
+            }
+        };
+
+        const modal = document.getElementById('modal');
+        const modalTag = document.getElementById('modal-tag');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+
+        function openModal(id) {
+            const data = modalData[id];
+            modalTag.textContent = data.tag;
+            modalTag.style.backgroundColor = data.color;
+            modalTag.style.color = data.textColor;
+            modalTitle.textContent = data.title;
+            modalBody.innerHTML = data.body;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
